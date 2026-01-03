@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talk About Yourself - Social Blog</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #6366f1;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --border: #e2e8f0;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .screen { display: none; }
+        .screen.active { display: block; }
+        
+        /* Auth Screens */
+        .auth-bg {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .auth-bg::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(251,191,36,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        .auth-bg::after {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(96,165,250,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -100px;
+            right: -100px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, -30px); }
+        }
+        
+        .auth-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 3rem;
+            max-width: 480px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo-icon {
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .link-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+        
+        /* Main App */
+        .navbar {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+        }
+        
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .nav-logo {
+            font-size: 1.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .search-bar input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid rgba(99, 102, 241, 0.3);
+            border-radius: 50px;
+            background: white;
+        }
+        
+        .btn-logout {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 50px;
+            background: var(--danger);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+        
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 2rem;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+        
+        .user-profile {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 4px solid #fbbf24;
+            margin-bottom: 1rem;
+            object-fit: cover;
+        }
+        
+        .profile-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+        }
+        
+        .profile-bio {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 1.5rem;
+        }
+        
+        .profile-stats {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #fbbf24;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .btn-edit {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .nav-item {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            background: var(--dark);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-item:hover {
+            background: var(--primary);
+            transform: translateX(5px);
+        }
+        
+        .nav-item.active {
+            background: var(--primary);
+        }
+        
+        /* Main Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .create-post-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .post-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            object-fit: cover;
+        }
+        
+        .post-header h3 {
+            color: white;
+            font-weight: 600;
+        }
+        
+        #createPostForm textarea,
+        #createPostForm input {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        
+        #createPostForm textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .btn-post {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: var(--dark);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* Post Card */
+        .post-card {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s;
+        }
+        
+        .post-card:hover {
+            transform: translateY(-4px);
+        }
+        
+        .post-user {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .post-user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid #fbbf24;
+            object-fit: cover;
+        }
+        
+        .post-user-info h4 {
+            color: white;
+            font-weight: 700;
+        }
+        
+        .post-timestamp {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .post-text {
+            color: white;
+            font-size: 1.05rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .post-image {
+            width: 100%;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            max-height: 500px;
+            object-fit: cover;
+        }
+        
+        .post-actions {
+            display: flex;
+            gap: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(139, 92, 246, 0.3);
+            margin-bottom: 1rem;
+        }
+        
+        .action-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .action-btn.liked {
+            color: #ef4444;
+        }
+        
+        .comment {
+            background: var(--primary);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .comment-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .comment-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+        }
+        
+        .comment-username {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: white;
+        }
+        
+        .comment-time {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-left: auto;
+        }
+        
+        .comment-text {
+            color: white;
+        }
+        
+        .comment-form {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+        
+        .comment-input {
+            flex: 1;
+            padding: 0.875rem;
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+        }
+        
+        .btn-comment {
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            background: #fbbf24;
+            color: var(--dark);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        /* Community */
+        .community-card {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .community-avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            border: 3px solid #fbbf24;
+            object-fit: cover;
+        }
+        
+        .community-info {
+            flex: 1;
+        }
+        
+        .community-username {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .community-bio {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .btn-follow {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        
+        .btn-follow.following {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-follow:not(.following) {
+            background: #fbbf24;
+            color: var(--dark);
+        }
+        
+        /* Stats */
+        .stats-card {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border-radius: 20px;
+            padding: 2rem;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .stats-title {
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--dark);
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-item {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .stat-big {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: white;
+        }
+        
+        .stat-label-big {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+        
+        .profile-edit-card {
+            background: var(--dark);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+        
+        .profile-edit-card h2 {
+            color: #fbbf24;
+            margin-bottom: 2rem;
+        }
+        
+        .profile-edit-card label {
+            color: white;
+        }
+        
+        @media (max-width: 992px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar, .stats-card { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login -->
+    <div id="loginScreen" class="screen active">
+        <div class="auth-bg">
+            <div class="auth-card">
+                <div class="logo-icon">✨</div>
+                <h1 class="main-title">Talk About Yourself</h1>
+                <p class="subtitle">Where Your Voice Matters</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Username or Email</label>
+                        <input type="text" id="loginUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" required>
+                    </div>
+                    <button type="submit" class="btn-primary">Login</button>
+                </form>
+                <div class="auth-switch">
+                    <button onclick="showSignup()" class="link-btn">Create New Account →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signup -->
+    <div id="signupScreen" class="screen">
+        <div class="auth-bg">
+            <div class="auth-card">
+                <h1 class="main-title">Join Community</h1>
+                <form id="signupForm">
+                    <div class="form-group">
+                        <label>Username *</label>
+                        <input type="text" id="signupUsername" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email *</label>
+                        <input type="email" id="signupEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password *</label>
+                        <input type="password" id="signupPassword" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea id="signupBio" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </form>
+                <div class="auth-switch">
+                    <button onclick="showLogin()" class="link-btn">← Back to Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="screen">
+        <nav class="navbar">
+            <div class="nav-content">
+                <h1 class="nav-logo">Talk About Yourself</h1>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search posts...">
+                </div>
+                <button onclick="logout()" class="btn-logout">Logout</button>
+            </div>
+        </nav>
+
+        <div class="app-container">
+            <aside class="sidebar">
+                <div class="user-profile">
+                    <img id="sidebarAvatar" class="profile-avatar" src="" alt="Profile">
+                    <h3 id="sidebarUsername" class="profile-name"></h3>
+                    <p id="sidebarBio" class="profile-bio"></p>
+                    <div class="profile-stats">
+                        <div>
+                            <div id="followersCount" class="stat-number">0</div>
+                            <div class="stat-label">Followers</div>
+                        </div>
+                        <div>
+                            <div id="followingCount" class="stat-number">0</div>
+                            <div class="stat-label">Following</div>
+                        </div>
+                    </div>
+                    <button onclick="showTab('profile')" class="btn-edit">✏️ Edit Profile</button>
+                </div>
+                <button onclick="showTab('home')" class="nav-item active">🏠 Home</button>
+                <button onclick="showTab('trending')" class="nav-item">📈 Trending</button>
+                <button onclick="showTab('community')" class="nav-item">👥 Community</button>
+            </aside>
+
+            <main class="main-content">
+                <div id="homeTab" class="tab-content active">
+                    <div class="create-post-card">
+                        <div class="post-header">
+                            <img id="createPostAvatar" class="post-avatar" src="" alt="You">
+                            <h3>What's on your mind?</h3>
+                        </div>
+                        <form id="createPostForm">
+                            <textarea id="postText" placeholder="Share your thoughts..." required></textarea>
+                            <input type="url" id="postImage" placeholder="Image URL (optional)">
+                            <button type="submit" class="btn-post">✨ Share Post</button>
+                        </form>
+                    </div>
+                    <div id="postsContainer"></div>
+                </div>
+
+                <div id="trendingTab" class="tab-content">
+                    <h2>🔥 Trending Now</h2>
+                    <div id="trendingContainer"></div>
+                </div>
+
+                <div id="communityTab" class="tab-content">
+                    <h2>👥 Community Members</h2>
+                    <div id="communityContainer"></div>
+                </div>
+
+                <div id="profileTab" class="tab-content">
+                    <div class="profile-edit-card">
+                        <h2>Edit Your Profile</h2>
+                        <form id="profileForm">
+                            <div class="form-group">
+                                <label>Bio</label>
+                                <textarea id="profileBio" rows="4"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Profile Picture URL</label>
+                                <input type="url" id="profilePic">
+                            </div>
+                            <button type="submit" class="btn-primary">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+
+            <aside>
+                <div class="stats-card">
+                    <h3 class="stats-title">🌟 Community Stats</h3>
+                    <div class="stat-item">
+                        <div id="totalMembers" class="stat-big">0</div>
+                        <div class="stat-label-big">Members</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="totalPosts" class="stat-big">0</div>
+                        <div class="stat-label-big">Posts</div>
+                    </div>
+                    <div class="stat-item">
+                        <div id="totalComments" class="stat-big">0</div>
+                        <div class="stat-label-big">Comments</div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let users = [];
+        let posts = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            users = JSON.parse(localStorage.getItem('blogUsers') || '[]');
+            posts = JSON.parse(localStorage.getItem('blogPosts') || '[]');
+            
+            document.getElementById('loginForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            document.getElementById('signupForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleSignup();
+            });
+            
+            document.getElementById('createPostForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleCreatePost();
+            });
+            
+            document.getElementById('profileForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleUpdateProfile();
+            });
+            
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                handleSearch(e.target.value);
+            });
+        });
+
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                hash = ((hash << 5) - hash) + password.charCodeAt(i);
+                hash = hash & hash;
+            }
+            return hash.toString(36);
+        }
+
+        function handleLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const user = users.find(u => (u.username === username || u.email === username) && u.password === hashPassword(password));
+            
+            if (user) {
+                currentUser = user;
+                showMainApp();
+            } else {
+                alert('❌ Invalid credentials');
+            }
+        }
+
+        function handleSignup() {
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const bio = document.getElementById('signupBio').value || '✨ New member';
+            
+            if (users.some(u => u.username === username || u.email === email)) {
+                alert('❌ Username or email exists');
+                return;
+            }
+            
+            const newUser = {
+                id: Date.now().toString(),
+                username,
+                email,
+                password: hashPassword(password),
+                bio,
+                profilePic: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+                followers: [],
+                following: []
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('blogUsers', JSON.stringify(users));
+            alert('🎉 Account created! Please login.');
+            showLogin();
+            document.getElementById('signupForm').reset();
+        }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                currentUser = null;
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('loginScreen').classList.add('active');
+        }
+
+        function showSignup() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('signupScreen').classList.add('active');
+        }
+
+        function showMainApp() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('mainApp').classList.add('active');
+            updateUserProfile();
+            showTab('home');
+            updateStats();
+        }
+
+        function updateUserProfile() {
+            document.getElementById('sidebarAvatar').src = currentUser.profilePic;
+            document.getElementById('createPostAvatar').src = currentUser.profilePic;
+            document.getElementById('sidebarUsername').textContent = currentUser.username;
+            document.getElementById('sidebarBio').textContent = currentUser.bio;
+            document.getElementById('followersCount').textContent = currentUser.followers?.length || 0;
+            document.getElementById('followingCount').textContent = currentUser.following?.length || 0;
+        }
+
+        function updateStats() {
+            document.getElementById('totalMembers').textContent = users.length;
+            document.getElementById('totalPosts').textContent = posts.length;
+            document.getElementById('totalComments').textContent = posts.reduce((sum, p) => sum + p.comments.length, 0);
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            const buttons = document.querySelectorAll('.nav-item');
+            if (tabName === 'home') buttons[0].classList.add('active');
+            if (tabName === 'trending') buttons[1].classList.add('active');
+            if (tabName === 'community') buttons[2].classList.add('active');
+            
+            if (tabName === 'home') renderPosts();
+            if (tabName === 'trending') renderTrending();
+            if (tabName === 'community') renderCommunity();
+            if (tabName === 'profile') loadProfileForm();
+        }
+
+        function handleCreatePost() {
+            const text = document.getElementById('postText').value;
+            const image = document.getElementById('postImage').value;
+            
+            const newPost = {
+                id: Date.now().toString(),
+                userId: currentUser.id,
+                username: currentUser.username,
+                profilePic: currentUser.profilePic,
+                text,
+                image,
+                likes: [],
+                comments: [],
+                timestamp: new Date().toISOString()
+            };
+            
+            posts.unshift(newPost);
+            localStorage.setItem('blogPosts', JSON.stringify(posts
